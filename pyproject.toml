@@ -1,0 +1,42 @@
+[project]
+name = "flights-cli"
+version = "0.1.0"
+description = "Search flight fares and award seats across many sources from one command"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ibrahim Khan" }]
+requires-python = ">=3.10"
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+    "fast-flights==3.1.0",      # pinned: sources/google_flights/patched.py depends on this version's parser
+    "primp>=2,<3",
+    "rich>=13",
+    "typing-extensions>=4.14",  # fast-flights imports it without declaring it
+]
+
+[project.scripts]
+flights = "flights_cli.cli.main:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.17"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flights_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "C4", "FURB", "PERF", "PIE", "PTH", "RET", "RUF", "SIM", "UP"]

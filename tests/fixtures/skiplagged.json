@@ -1,0 +1,129 @@
+{
+ "flights": [
+  {
+   "type": "FlightCard",
+   "id": "LAX-BKK-2027-02-10-trip=UA820-UA820",
+   "airlines": "United Airlines",
+   "departure": {
+    "airport": "LAX",
+    "dateTime": "2027-02-10T22:50:00-08:00"
+   },
+   "arrival": {
+    "airport": "BKK",
+    "dateTime": "2027-02-12T11:30:00+07:00"
+   },
+   "duration": "21h 40m",
+   "layovers": 1,
+   "price": {
+    "amount": 505,
+    "currency": "USD",
+    "usdAmount": 505
+   },
+   "deepLink": "https://skiplagged.com/flights/view/start?trip=c72bb9a%7C%7B%22count%22%3A2%2C%22key%22%3A%22da654c3%22%2C%22legs%22%3A%5B%5B%22UA820%22%2C%22LAX%22%2C%222027-02-10T22%3A50%3A00-08%3A00%22%2C%22HKG%22%2C%222027-02-12T07%3A00%3A00%2B08%3A00%22%5D%2C%5B%22UA820%22%2C%22HKG%22%2C%222027-02-12T09%3A20%3A00%2B08%3A00%22%2C%22BKK%22%2C%222027-02-12T11%3A30%3A00%2B07%3A00%22%5D%5D%7D&tripMeta=637fecb%7C%7B%22cost%22%3A50500%2C%22counts%22%3A%7B%22adults%22%3A1%2C%22children%22%3A0%2C%22infants_lap%22%3A0%2C%22infants_seat%22%3A0%7D%2C%22depart%22%3A%222027-02-10%22%2C%22fare_class%22%3A%22economy%22%2C%22from%22%3A%22LAX%22%2C%22key%22%3A%22da654c3%22%2C%22return%22%3A%22%22%2C%22sort%22%3A%22cost%22%2C%22source%22%3A%5B%7B%22cost%22%3A50500%2C%22source%22%3A%7B%22FAST%22%3A%5B1798281930%2C50500%5D%7D%7D%5D%2C%22to%22%3A%22BKK%22%7D&quantity=1&quantityChild=0&quantityInfantsLap=0&quantityInfantsSeat=0&fareClass=economy&utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp",
+   "attributes": [
+    "standard",
+    "one-stop"
+   ]
+  },
+  {
+   "type": "FlightCard",
+   "id": "LAX-BKK-2027-02-10-trip=AI820",
+   "airlines": "Air India",
+   "departure": {
+    "airport": "LAX",
+    "dateTime": "2027-02-10T22:50:00-08:00"
+   },
+   "arrival": {
+    "airport": "BKK",
+    "dateTime": "2027-02-12T11:30:00+07:00"
+   },
+   "duration": "21h 40m",
+   "layovers": 0,
+   "price": {
+    "amount": 681,
+    "currency": "USD",
+    "usdAmount": 681
+   },
+   "deepLink": "https://skiplagged.com/flights/view/start?trip=24862fc%7C%7B%22count%22%3A1%2C%22key%22%3A%2257a51d2%22%2C%22legs%22%3A%5B%5B%22AI820%22%2C%22LAX%22%2C%222027-02-10T22%3A50%3A00-08%3A00%22%2C%22BKK%22%2C%222027-02-12T11%3A30%3A00%2B07%3A00%22%5D%5D%7D&tripMeta=972e235%7C%7B%22cost%22%3A68109%2C%22counts%22%3A%7B%22adults%22%3A1%2C%22children%22%3A0%2C%22infants_lap%22%3A0%2C%22infants_seat%22%3A0%7D%2C%22depart%22%3A%222027-02-10%22%2C%22fare_class%22%3A%22economy%22%2C%22from%22%3A%22LAX%22%2C%22key%22%3A%2257a51d2%22%2C%22return%22%3A%22%22%2C%22sort%22%3A%22cost%22%2C%22source%22%3A%5B%7B%22cost%22%3A68109%2C%22source%22%3A%7B%22Ovago%22%3A%5B1798281527%2C68109%5D%2C%22Skyscanner%22%3A%5B1798281695%2C71009%5D%7D%7D%5D%2C%22to%22%3A%22BKK%22%7D&quantity=1&quantityChild=0&quantityInfantsLap=0&quantityInfantsSeat=0&fareClass=economy&utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp",
+   "attributes": [
+    "standard",
+    "nonstop"
+   ]
+  },
+  {
+   "type": "FlightCard",
+   "id": "LAX-BKK-2027-02-10-trip=JX1-BR211",
+   "airlines": "Starlux Airlines, EVA Air",
+   "departure": {
+    "airport": "LAX",
+    "dateTime": "2027-02-10T22:50:00-08:00"
+   },
+   "arrival": {
+    "airport": "BKK",
+    "dateTime": "2027-02-12T11:30:00+07:00"
+   },
+   "duration": "21h 40m",
+   "layovers": 1,
+   "price": {
+    "amount": 3842,
+    "currency": "USD",
+    "usdAmount": 3842
+   },
+   "deepLink": "https://skiplagged.com/flights/view/start?trip=34c7e9c%7C%7B%22count%22%3A2%2C%22key%22%3A%2222f47f8%22%2C%22legs%22%3A%5B%5B%22JX1%22%2C%22LAX%22%2C%222027-02-10T22%3A50%3A00-08%3A00%22%2C%22TPE%22%2C%222027-02-12T05%3A30%3A00%2B08%3A00%22%5D%2C%5B%22BR211%22%2C%22TPE%22%2C%222027-02-12T08%3A25%3A00%2B08%3A00%22%2C%22BKK%22%2C%222027-02-12T11%3A30%3A00%2B07%3A00%22%5D%5D%7D&tripMeta=df060dc%7C%7B%22cost%22%3A384200%2C%22counts%22%3A%7B%22adults%22%3A1%2C%22children%22%3A0%2C%22infants_lap%22%3A0%2C%22infants_seat%22%3A0%7D%2C%22depart%22%3A%222027-02-10%22%2C%22fare_class%22%3A%22economy%22%2C%22from%22%3A%22LAX%22%2C%22key%22%3A%2222f47f8%22%2C%22return%22%3A%22%22%2C%22sort%22%3A%22cost%22%2C%22source%22%3A%5B%7B%22cost%22%3A384200%2C%22source%22%3A%7B%22FAST%22%3A%5B1798281930%2C384200%5D%7D%7D%5D%2C%22to%22%3A%22BKK%22%7D&quantity=1&quantityChild=0&quantityInfantsLap=0&quantityInfantsSeat=0&fareClass=economy&utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp",
+   "attributes": [
+    "standard",
+    "one-stop"
+   ]
+  },
+  {
+   "type": "FlightCard",
+   "id": "LAX-BKK-2027-02-10-trip=BR15-TG637",
+   "airlines": "EVA Air, Thai Airways International",
+   "departure": {
+    "airport": "LAX",
+    "dateTime": "2027-02-10T23:00:00-08:00"
+   },
+   "arrival": {
+    "airport": "BKK",
+    "dateTime": "2027-02-12T10:50:00+07:00"
+   },
+   "duration": "20h 50m",
+   "layovers": 1,
+   "price": {
+    "amount": 789,
+    "currency": "USD",
+    "usdAmount": 789
+   },
+   "deepLink": "https://skiplagged.com/flights/view/start?trip=37879b9%7C%7B%22count%22%3A2%2C%22key%22%3A%22ae1e7c9%22%2C%22legs%22%3A%5B%5B%22BR15%22%2C%22LAX%22%2C%222027-02-10T23%3A00%3A00-08%3A00%22%2C%22TPE%22%2C%222027-02-12T05%3A40%3A00%2B08%3A00%22%5D%2C%5B%22TG637%22%2C%22TPE%22%2C%222027-02-12T07%3A55%3A00%2B08%3A00%22%2C%22BKK%22%2C%222027-02-12T10%3A50%3A00%2B07%3A00%22%2C1%5D%5D%7D&tripMeta=18335f9%7C%7B%22cost%22%3A78900%2C%22counts%22%3A%7B%22adults%22%3A1%2C%22children%22%3A0%2C%22infants_lap%22%3A0%2C%22infants_seat%22%3A0%7D%2C%22depart%22%3A%222027-02-10%22%2C%22fare_class%22%3A%22economy%22%2C%22from%22%3A%22LAX%22%2C%22key%22%3A%22ae1e7c9%22%2C%22return%22%3A%22%22%2C%22sort%22%3A%22cost%22%2C%22source%22%3A%5B%7B%22cost%22%3A78900%2C%22source%22%3A%7B%22Kiwi%22%3A%5B1798281527%2C78900%5D%7D%7D%5D%2C%22to%22%3A%22BKK%22%7D&quantity=1&quantityChild=0&quantityInfantsLap=0&quantityInfantsSeat=0&fareClass=economy&utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp",
+   "attributes": [
+    "virtual-interline",
+    "one-stop"
+   ]
+  },
+  {
+   "type": "FlightCard",
+   "id": "SEA-LAX-2027-01-20-trip=UA2416-UA1754~",
+   "airlines": "United Airlines",
+   "departure": {
+    "airport": "SEA",
+    "dateTime": "2027-01-20T13:18:00-08:00"
+   },
+   "arrival": {
+    "airport": "LAX",
+    "dateTime": "2027-01-20T17:59:00-08:00"
+   },
+   "duration": "4h 41m",
+   "layovers": 1,
+   "price": {
+    "amount": 104,
+    "currency": "USD",
+    "usdAmount": 104
+   },
+   "deepLink": "https://skiplagged.com/flights/view/start?trip=efd676e%7C%7B%22count%22%3A2%2C%22key%22%3A%22f4a5c0e%22%2C%22legs%22%3A%5B%5B%22UA2416%22%2C%22SEA%22%2C%222027-01-20T13%3A18%3A00-08%3A00%22%2C%22SFO%22%2C%222027-01-20T15%3A35%3A00-08%3A00%22%5D%2C%5B%22UA1754%22%2C%22SFO%22%2C%222027-01-20T16%3A25%3A00-08%3A00%22%2C%22LAX%22%2C%222027-01-20T17%3A59%3A00-08%3A00%22%5D%2C%5B%22UA1275%22%2C%22LAX%22%2C%222027-01-20T19%3A11%3A00-08%3A00%22%2C%22SAN%22%2C%222027-01-20T20%3A08%3A00-08%3A00%22%5D%5D%7D&tripMeta=997bbcd%7C%7B%22cost%22%3A10400%2C%22counts%22%3A%7B%22adults%22%3A1%2C%22children%22%3A0%2C%22infants_lap%22%3A0%2C%22infants_seat%22%3A0%7D%2C%22depart%22%3A%222027-01-20%22%2C%22fare_class%22%3A%22economy%22%2C%22from%22%3A%22SEA%22%2C%22key%22%3A%22f4a5c0e%22%2C%22return%22%3A%22%22%2C%22savings%22%3A%5B-1600%2C-1600%2C13500%5D%2C%22sort%22%3A%22cost%22%2C%22source%22%3A%5B%7B%22cost%22%3A10400%2C%22source%22%3A%7B%22FAST%22%3A%5B1798281498%2C10400%5D%7D%7D%2C%7B%22cost%22%3A10400%2C%22source%22%3A%7B%22FAST%22%3A%5B1798281498%2C10400%5D%7D%7D%5D%2C%22to%22%3A%22LAX%22%7D&quantity=1&quantityChild=0&quantityInfantsLap=0&quantityInfantsSeat=0&fareClass=economy&hc=1&hcAirport=LAX&hcCity=Los+Angeles&utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp",
+   "attributes": [
+    "hidden-city",
+    "one-stop"
+   ]
+  }
+ ]
+}

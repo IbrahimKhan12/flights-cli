@@ -1,0 +1,217 @@
+{
+ "itineraries": [
+  {
+   "id": "2043243e516600007bc1c440_0|2043243e516600007bc1c440_1",
+   "tripType": "oneway",
+   "price": 95.0,
+   "priceFormatted": "95 USD",
+   "totalDurationSeconds": 38400,
+   "bookingUrl": "https://kiwi.com/u/gqmvhppm2h",
+   "imageId": "los-angeles_ca_us",
+   "baggage": {
+    "personalItem": 1,
+    "cabinBag": 0,
+    "checkedBag": 0
+   },
+   "outbound": {
+    "from": "SEA",
+    "to": "LAX",
+    "departureTime": "2027-01-20T13:33:00",
+    "arrivalTime": "2027-01-21T00:13:00",
+    "durationSeconds": 38400,
+    "stops": 1,
+    "route": [
+     "SEA",
+     "DEN",
+     "LAX"
+    ],
+    "cabinClass": "Economy",
+    "segments": [
+     {
+      "from": "SEA",
+      "to": "DEN",
+      "fromCity": "Seattle",
+      "toCity": "Denver",
+      "fromName": "Seattle\u2013Tacoma International",
+      "toName": "Denver International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-20T13:33:00",
+      "arrivalTime": "2027-01-20T17:22:00",
+      "durationSeconds": 10140,
+      "carrier": "F9",
+      "carrierName": "Frontier Airlines",
+      "flightNumber": "F91916",
+      "cabinClass": "Economy"
+     },
+     {
+      "from": "DEN",
+      "to": "LAX",
+      "fromCity": "Denver",
+      "toCity": "Los Angeles",
+      "fromName": "Denver International",
+      "toName": "Los Angeles International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-20T22:35:00",
+      "arrivalTime": "2027-01-21T00:13:00",
+      "durationSeconds": 9480,
+      "carrier": "F9",
+      "carrierName": "Frontier Airlines",
+      "flightNumber": "F94339",
+      "cabinClass": "Economy"
+     }
+    ]
+   },
+   "inbound": null
+  },
+  {
+   "id": "24c524465166000011bf6115_0|24461b3651660000b451858d_0|1b361ff55167000044f5fc40_0",
+   "tripType": "oneway",
+   "price": 138.0,
+   "priceFormatted": "138 USD",
+   "totalDurationSeconds": 71280,
+   "bookingUrl": "https://kiwi.com/u/5nr29wfmpj",
+   "imageId": "tampa_fl_us",
+   "baggage": {
+    "personalItem": 1,
+    "cabinBag": 0,
+    "checkedBag": 0
+   },
+   "outbound": {
+    "from": "SMF",
+    "to": "TPA",
+    "departureTime": "2027-01-20T10:56:00",
+    "arrivalTime": "2027-01-21T09:44:00",
+    "durationSeconds": 71280,
+    "stops": 2,
+    "route": [
+     "SMF",
+     "LAS",
+     "DFW",
+     "TPA"
+    ],
+    "cabinClass": "Economy",
+    "segments": [
+     {
+      "from": "SMF",
+      "to": "LAS",
+      "fromCity": "Sacramento",
+      "toCity": "Las Vegas",
+      "fromName": "Sacramento International",
+      "toName": "Harry Reid International Airport",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-20T10:56:00",
+      "arrivalTime": "2027-01-20T12:26:00",
+      "durationSeconds": 5400,
+      "carrier": "F9",
+      "carrierName": "Frontier Airlines",
+      "flightNumber": "F94780",
+      "cabinClass": "Economy"
+     },
+     {
+      "from": "LAS",
+      "to": "DFW",
+      "fromCity": "Las Vegas",
+      "toCity": "Dallas",
+      "fromName": "Harry Reid International Airport",
+      "toName": "Dallas/Fort Worth International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-20T17:08:00",
+      "arrivalTime": "2027-01-20T21:57:00",
+      "durationSeconds": 10140,
+      "carrier": "F9",
+      "carrierName": "Frontier Airlines",
+      "flightNumber": "F91948",
+      "cabinClass": "Economy"
+     },
+     {
+      "from": "DFW",
+      "to": "TPA",
+      "fromCity": "Dallas",
+      "toCity": "Tampa",
+      "fromName": "Dallas/Fort Worth International",
+      "toName": "Tampa International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-21T06:13:00",
+      "arrivalTime": "2027-01-21T09:44:00",
+      "durationSeconds": 9060,
+      "carrier": "F9",
+      "carrierName": "Frontier Airlines",
+      "flightNumber": "F94774",
+      "cabinClass": "Economy"
+     }
+    ]
+   },
+   "inbound": null
+  },
+  {
+   "id": "11eb014a516600008f6a25d7_0|014a243e51670000961be688_0",
+   "tripType": "oneway",
+   "price": 618.0,
+   "priceFormatted": "618 USD",
+   "totalDurationSeconds": 102000,
+   "bookingUrl": "https://kiwi.com/u/9dgdmvguyy",
+   "imageId": "los-angeles_ca_us",
+   "baggage": {
+    "personalItem": 0,
+    "cabinBag": 0,
+    "checkedBag": 0
+   },
+   "outbound": {
+    "from": "BFI",
+    "to": "LAX",
+    "departureTime": "2027-01-20T05:25:00",
+    "arrivalTime": "2027-01-21T09:45:00",
+    "durationSeconds": 102000,
+    "stops": 1,
+    "route": [
+     "BFI",
+     "PDX",
+     "LAX"
+    ],
+    "cabinClass": "Economy",
+    "segments": [
+     {
+      "from": "BFI",
+      "to": "PDX",
+      "fromCity": "Seattle",
+      "toCity": "Portland",
+      "fromName": "Boeing Field",
+      "toName": "Portland International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-20T05:25:00",
+      "arrivalTime": "2027-01-20T06:15:00",
+      "durationSeconds": 3000,
+      "carrier": "X4",
+      "carrierName": "Air Excursions",
+      "flightNumber": "X43119",
+      "cabinClass": "Economy"
+     },
+     {
+      "from": "PDX",
+      "to": "LAX",
+      "fromCity": "Portland",
+      "toCity": "Los Angeles",
+      "fromName": "Portland International",
+      "toName": "Los Angeles International",
+      "fromCountry": "United States",
+      "toCountry": "United States",
+      "departureTime": "2027-01-21T07:20:00",
+      "arrivalTime": "2027-01-21T09:45:00",
+      "durationSeconds": 8700,
+      "carrier": "KE",
+      "carrierName": "Korean Air",
+      "flightNumber": "KE7212",
+      "cabinClass": "Economy"
+     }
+    ]
+   },
+   "inbound": null
+  }
+ ]
+}
