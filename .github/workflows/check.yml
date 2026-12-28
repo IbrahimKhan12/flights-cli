@@ -17,3 +17,19 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pytest
+      - if: always() && runner.os == 'Windows'
+        shell: powershell
+        run: |
+          mkdir -p ~/.config/flights-cli
+          Test-Path $env:USERPROFILE\.config\flights-cli
+      - if: always() && runner.os == 'Windows'
+        run: |
+          mkdir -p ~/.config/flights-cli2
+          Test-Path $env:USERPROFILE\.config\flights-cli2
+          Set-Content ~/.config/flights-cli/.env "FLIGHTS_SOURCES=[gf kiwi]"
+          uv tool install .
+          $flights = "$(uv tool dir --bin)\flights.exe"
+          & $flights SEA LAX +30 --nonstop --top 3 --json out.json
+          "exit $LASTEXITCODE, $((Get-Item out.json).Length) bytes"
+          & $flights SEA LAX +30 --src gf,kiwi,sky,f9 --top 3
+          "exit $LASTEXITCODE"
