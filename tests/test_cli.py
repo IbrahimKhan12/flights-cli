@@ -1,5 +1,4 @@
 import datetime as dt
-import fcntl
 import io
 import json
 import os
@@ -9,7 +8,6 @@ import signal
 import struct
 import subprocess
 import sys
-import termios
 import threading
 import time
 from unittest.mock import Mock, patch
@@ -255,7 +253,8 @@ def test_an_env_file_that_cannot_be_read_is_named(args, home, monkeypatch, capsy
     (home / ".env").mkdir()
     with pytest.raises(SystemExit):
         cli.parse_args(args)
-    assert f"cannot read {home / '.env'}: Is a directory" in capsys.readouterr().err
+    reason = "Permission denied" if os.name == "nt" else "Is a directory"
+    assert f"cannot read {home / '.env'}: {reason}" in capsys.readouterr().err
 
 
 def test_a_login_reports_a_mistyped_proxy(monkeypatch, capsys):
@@ -402,7 +401,10 @@ def test_ctrl_c_without_the_live_view_keeps_what_has_arrived(use, stuck, tmp_pat
         for _ in range(3):
             assert answers.acquire(timeout=20)
         time.sleep(0.3)  # the run stores the three answers
-        signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)
+        if os.name == "nt":
+            signal.raise_signal(signal.SIGINT)
+        else:
+            signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)
         return stuck()
 
     use(
@@ -583,16 +585,22 @@ def test_a_run_that_is_cut_off_ends_at_once_and_saves_its_results(start, tmp_pat
     process = start("--json", str(out), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert any(b"waiting for the deep search" in line for line in process.stdout)
     if cut == "SIGTERM":
+        if os.name == "nt":
+            pytest.skip("Windows ends a process without a signal")
         process.terminate()
     else:
         process.stdout.close()
         process.stdout = None
-    assert process.wait(20) == 130
+        if os.name == "nt":  # the run sees the closed pipe only at its next write
+            process.stdin.write(b"x")
+            process.stdin.flush()
+    assert process.wait(20) == (0 if os.name == "nt" else 130)
     assert json.loads(out.read_text())["legs"]["Outbound SEA -> LAX"][0]["price"] == 1204
     assert process.stderr.read() == b""
 
 
 def test_the_live_view_and_the_tables_follow_the_window(start, monkeypatch):
+    fcntl, termios = pytest.importorskip("fcntl"), pytest.importorskip("termios")
     monkeypatch.setenv("TERM", "xterm-256color")
     monkeypatch.setenv("COLUMNS", "200")
     monkeypatch.setenv("LINES", "50")

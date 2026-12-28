@@ -48,5 +48,6 @@ To list the tools of an MCP server, run `uv run python -m flights_cli.net.mcp <U
 
 - `fast-flights` is pinned because `sources/google_flights/patched.py` replaces its page parser. When you change the version, check the four defects listed there.
 - The CLI is read-only. Do not add booking.
+- The CLI runs on macOS, Linux and Windows. `.github/workflows/check.yml` runs the check on all three.
 - Keep keys, tokens and personal defaults out of the repository. Add new settings to `.env.example` and the README.
 - Tests use no network, and today is always 2026-12-24 in them. Save a small real response as the fixture for a new parser.

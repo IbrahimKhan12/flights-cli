@@ -38,7 +38,7 @@ FLIGHTS_PROXIES=[http://user:password@host:8080 http://user:password@host2:8080]
 
 ## Install
 
-The tool runs on macOS and Linux.
+The tool runs on macOS, Linux and Windows.
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It also downloads Python if you need it.
 
@@ -115,6 +115,8 @@ Then add `--points` to a search. `Cents/pt` shows the value of each point agains
 ## Settings
 
 All settings are optional. Put them in `~/.config/flights-cli/.env`, one `NAME=value` on each line. An environment variable with the same name wins, even when it is empty. [.env.example](.env.example) lists them all. If you set `XDG_CONFIG_HOME`, the folder is `$XDG_CONFIG_HOME/flights-cli` instead.
+
+On Windows, `~` is your user folder, such as `C:\Users\you`. Run the commands in PowerShell.
 
 If you don't have that folder yet, create it as such:
 ```

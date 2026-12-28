@@ -2,9 +2,9 @@
 
 import base64
 import datetime as dt
-import fcntl
 import hashlib
 import json
+import os
 import threading
 import time
 import urllib.parse
@@ -59,7 +59,7 @@ CUT_OFF = (200, "{", {"Content-Length": "9"})
 @pytest.mark.parametrize(
     "direct, proxied, waits, error",
     [
-        ((403, {}), [], [1, 2, 4], "HTTP 403.*proxy: URLError.*refused"),
+        ((403, {}), [], [1, 2, 4], "HTTP 403.*proxy: URLError.*(refused|WinError 10061)"),
         ((429, {}), [(403, {})] * 4, [15, 30, 60], "HTTP 429"),
         ((404, {}), [], [], "HTTP 404"),
         ((403, {}), [(503, {}), (200, {})], [1], None),
@@ -299,7 +299,7 @@ def test_login_stores_a_private_token_and_refreshes_it_near_expiry(auth_server):
     assert "flights --login demo" in provider.setup()
     oauth.login(provider, browser)
     assert (provider.setup(), oauth.access_token(provider)) == ("", "a1")
-    assert provider.path.stat().st_mode & 0o777 == 0o600
+    assert os.name == "nt" or provider.path.stat().st_mode & 0o777 == 0o600  # Windows has no file modes
 
     stored = json.loads(provider.path.read_text())
     provider.path.write_text(json.dumps({**stored, "expires_at": time.time() + 60}))
@@ -339,7 +339,7 @@ def test_a_token_that_another_process_never_releases_is_an_error(monkeypatch):
             result.set_result(str(e))
 
     with provider.path.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        oauth._take(lock)
         threading.Thread(target=wait_for_token, daemon=True).start()
         assert "another search" in result.result(timeout=5)
 
