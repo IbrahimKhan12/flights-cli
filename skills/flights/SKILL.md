@@ -22,7 +22,7 @@ flights ORIGINS DESTS DATES --fast --json out.json
 - Return trip: `--ret DATES`, with `--ret-after` and `--ret-before`.
 - Outbound times: `--after HH:MM`, `--before HH:MM`, `--arrive-by HH:MM` (on the departure day).
 - Limits: `--nonstop`, `--max-stops N`, `--max-price USD`, `--airline AS,DL`, `--cabin business`.
-- Award seats: `--points`, with `--max-miles N`. Use `--src pts` for awards alone.
+- Award seats: `--points`, with `--max-miles N`. Use `--src pts` for PointsYeah awards alone. Frontier miles need no key. The user's `FLIGHTS_PROGRAMS` setting hides them unless it has `F9`; `--all-programs` shows every program.
 - Frontier only: `--src f9`. `Notes` shows the Discount Den and GoWild prices.
 
 Run `flights --help` for the rest.
@@ -49,4 +49,4 @@ Run `flights --help` for the rest.
 - `self-transfer` or `split ticket`: separate tickets, with no protection for a missed connection. The note is about the fare of the source in front of it, as in `kiwi: self-transfer`.
 - `hidden-city`: the ticket continues past the user's stop. They cannot check a bag, and airlines penalize repeat use. Show the cheapest regular fare beside it.
 - Frontier fares exclude bags.
-- Award seats come from a cache. Give the `Seen` date. Tell the user to confirm the seat on the program's site before they transfer points, because transfers are final.
+- PointsYeah award seats come from a cache. Give the `Seen` date. Frontier miles (`F9`) are live, for the Basic fare. Tell the user to confirm the seat on the program's site before they transfer points, because transfers are final.

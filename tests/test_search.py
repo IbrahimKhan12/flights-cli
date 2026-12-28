@@ -13,6 +13,7 @@ from flights_cli import search
 from flights_cli.net.web import Blocked
 from flights_cli.query import Filters
 from flights_cli.sources import SOURCES
+from flights_cli.sources.base import Unreadable
 
 DAY = dt.date(2027, 1, 20)
 WEEK = [DAY + dt.timedelta(days=n) for n in range(7)]
@@ -202,17 +203,20 @@ def test_a_slow_source_does_not_hold_up_another(monkeypatch):
     assert search.run(replace(leg(), days=WEEK, sources=["sky", "gf"]), workers=4)[1] == []
 
 
-def test_workers_limits_the_calls_to_each_source(monkeypatch):
-    turns = threading.Semaphore(2)
+@pytest.mark.parametrize("points, workers, most", [(False, 2, 2), (True, 99, SOURCES["f9"].parallel)])
+def test_the_calls_to_a_source_stay_within_its_limit(monkeypatch, points, workers, most):
+    turns = threading.Semaphore(most)
 
     def call(*_):
-        assert turns.acquire(blocking=False), "a third call at once"
+        assert turns.acquire(blocking=False), "one call too many at once"
         time.sleep(0.01)  # the other threads get time to call
         turns.release()
         return []
 
-    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], search=call))
-    assert search.run(replace(leg(), days=WEEK, sources=["f9"]), workers=2)[1] == []
+    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], search=call, miles=call))
+    trip = replace(leg(), days=WEEK, sources=["f9"], points=points)
+    trip.start_background(None)
+    assert search.run(trip, workers)[1] + trip.award_results()[1] == []
 
 
 def test_source_time_leaves_out_the_wait_for_a_turn(clock, monkeypatch):
@@ -222,6 +226,32 @@ def test_source_time_leaves_out_the_wait_for_a_turn(clock, monkeypatch):
     monkeypatch.setitem(search._SEM, "gf", turn)
     monkeypatch.setitem(SOURCES, "gf", replace(SOURCES["gf"], search=lambda *_: clock.sleep(1) or []))
     assert search.run(replace(leg(), days=WEEK, sources=["gf"]), workers=1)[2] == {"gf": 1}
+
+
+def test_points_search_the_miles_of_each_pair_and_day(monkeypatch):
+    def miles(origin, dest, day, filters):
+        found = [award_row("F9", 5000) | {"to": dest, "date": day.isoformat()}]
+        if day == DAY:
+            raise Unreadable("one is unreadable", found) if dest == "LAX" else RuntimeError("site is down")
+        return found
+
+    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], miles=miles))
+    trip = replace(leg(), dests=["LAX", "ONT"], days=WEEK[:2], sources=[], points=True)
+    trip.start_background(None)
+    rows, errors = trip.award_results()
+    assert [(r["to"], r["date"]) for r in rows] == [("LAX", "2027-01-20"), ("LAX", "2027-01-21"), ("ONT", "2027-01-21")]
+    assert errors == [
+        "f9 SEA-LAX,ONT: SEA-LAX 2027-01-20: one is unreadable",
+        "f9 SEA-LAX,ONT: SEA-ONT 2027-01-20: site is down",
+    ]
+
+
+@pytest.mark.parametrize("points, airlines", [(False, ()), (True, ("AS",))])
+def test_miles_need_points_and_a_trip_that_the_source_serves(monkeypatch, points, airlines):
+    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], miles=lambda *_: []))
+    trip = replace(leg(airlines=airlines), sources=[], points=points)
+    trip.start_background(None)
+    assert trip.awards == []
 
 
 def test_awards_start_while_deep_searches_fill_the_pool(monkeypatch):

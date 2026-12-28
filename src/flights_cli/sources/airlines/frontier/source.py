@@ -14,16 +14,17 @@ import threading
 from ....net.proxy import exits
 from ....net.web import exits_failed, failure, retry
 from ...base import Source, fare, parse_rows, route_of
+from . import miles
 
 HEDGE_S = 4  # an exit silent this long gets the next exit racing it
 TIMEOUT_S = 25
 
 
-def url(o, d, day):
-    """booking.flyfrontier.com fare page for one route and day."""
+def url(o, d, day, pay="mon"):
+    """booking.flyfrontier.com fare page for one route and day, with prices in dollars ("mon") or miles ("loy")."""
     return (
         f"https://booking.flyfrontier.com/Flight/InternalSelect?o1={o}&d1={d}"
-        f"&dd1={day.strftime('%b')}%20{day.day},%20{day.year}&ADT=1&mon=true"
+        f"&dd1={day.strftime('%b')}%20{day.day},%20{day.year}&ADT=1&{pay}=true"
     )
 
 
@@ -74,14 +75,16 @@ def _note(f, standard):
     return ", ".join(notes)
 
 
-def parse(h, link):
+def _read(link, row):
+    """row(flight) of each outbound flight on the fare page at `link`."""
+    h = retry("f9", lambda: _fetch(link))
     m = re.search(r"FlightData = '(.*?)';\s*\n", h, re.DOTALL)
     data = json.loads(html.unescape(m.group(1))) if m else {}
     if "journeys" not in data:
         raise RuntimeError("the FlightData on the page has a new format")
     # journeys is null for a route that Frontier does not fly, and flights is null for a day without one.
     outbound = [j for j in data["journeys"] or [] if not j.get("isReturnTrip")]
-    return parse_rows([f for j in outbound for f in j["flights"] or []], lambda f: _row(f, link))
+    return parse_rows([f for j in outbound for f in j["flights"] or []], row)
 
 
 def _row(f, link):
@@ -104,7 +107,19 @@ def _row(f, link):
 
 def search(origin, dest, day, filters):
     link = url(origin, dest, day)
-    return parse(retry("f9", lambda: _fetch(link)), link)
+    return _read(link, lambda f: _row(f, link))
 
 
-SOURCE = Source("f9", "flyfrontier.com, bare fares (bags extra)", search, parallel=6, cabins=("economy",), carrier="F9")
+def search_miles(origin, dest, day, filters):
+    return _read(url(origin, dest, day, pay="loy"), lambda f: miles.row(f, _row(f, None)))
+
+
+SOURCE = Source(
+    "f9",
+    "flyfrontier.com, bare fares (bags extra), and miles with --points",
+    search,
+    miles=search_miles,
+    parallel=6,
+    cabins=("economy",),
+    carrier="F9",
+)

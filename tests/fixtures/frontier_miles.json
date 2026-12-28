@@ -1,0 +1,66 @@
+{
+ "includeLoyalty": true,
+ "includeMonetary": false,
+ "journeys": [
+  {
+   "isReturnTrip": false,
+   "isMilesBooking": true,
+   "flights": [
+    {
+     "legs": [
+      {
+       "departureStation": "DEN",
+       "arrivalStation": "LAS",
+       "departureDate": "2026-12-29T07:07:00",
+       "arrivalDate": "2026-12-29T08:12:00",
+       "carrierCode": "F9",
+       "flightNumber": 2015
+      }
+     ],
+     "standardFare": 20000.0,
+     "standardFareKey": "",
+     "discountDenFare": 0.0,
+     "discountDenFareKey": "",
+     "goWildFare": 0.0,
+     "goWildFareKey": "",
+     "goWildFareSeatsRemaining": null,
+     "milesFare": 5.6,
+     "milesFareKey": "",
+     "milesFareFareSeatsRemaining": null,
+     "isMonetary": false
+    },
+    {
+     "legs": [
+      {
+       "departureStation": "DEN",
+       "arrivalStation": "SFO",
+       "departureDate": "2026-12-29T22:42:00",
+       "arrivalDate": "2026-12-30T00:35:00",
+       "carrierCode": "F9",
+       "flightNumber": 3439
+      },
+      {
+       "departureStation": "SFO",
+       "arrivalStation": "LAS",
+       "departureDate": "2026-12-30T10:28:00",
+       "arrivalDate": "2026-12-30T12:10:00",
+       "carrierCode": "F9",
+       "flightNumber": 4158
+      }
+     ],
+     "standardFare": 38000.0,
+     "standardFareKey": "",
+     "discountDenFare": 0.0,
+     "discountDenFareKey": "",
+     "goWildFare": 0.0,
+     "goWildFareKey": "",
+     "goWildFareSeatsRemaining": null,
+     "milesFare": 11.2,
+     "milesFareKey": "",
+     "milesFareFareSeatsRemaining": "1 Seat Left!",
+     "isMonetary": false
+    }
+   ]
+  }
+ ]
+}

@@ -631,13 +631,16 @@ def flight_data(**data):
 
 @pytest.fixture
 def frontier_search(monkeypatch):
-    """frontier.search when the site gives one answer."""
+    """frontier.search, or its search_miles, when the site gives one answer. `links` holds the pages it asked for."""
 
-    def run(status, page):
+    def run(status, page, search=frontier.search):
         answer = SimpleNamespace(status_code=status, text=page)
-        monkeypatch.setattr("primp.Client", lambda **_: SimpleNamespace(get=lambda url: answer))
-        return frontier.search("SEA", "LAS", DAY, Filters())
+        monkeypatch.setattr(
+            "primp.Client", lambda **_: SimpleNamespace(get=lambda url: run.links.append(url) or answer)
+        )
+        return search("SEA", "LAS", DAY, Filters())
 
+    run.links = []
     return run
 
 
@@ -686,6 +689,48 @@ def test_frontier_reports_a_crash_in_primp(monkeypatch):
     assert answers.get(timeout=5) == "Panic: in Rust code"
 
 
+def frontier_miles_page(**change):
+    """The page of two real flights with prices in miles, with `change` made to the first one."""
+    page = json.loads((FIXTURES / "frontier_miles.json").read_text())
+    page["journeys"][0]["flights"][0] |= change
+    return flight_data(**page)
+
+
+def test_frontier_miles_reads_an_award(frontier_search):
+    [nonstop, last_seat] = frontier_search(200, frontier_miles_page(), frontier.search_miles)
+    [link] = frontier_search.links
+    assert link.endswith("&ADT=1&loy=true")
+    assert nonstop == {
+        "prog": "F9",
+        "miles": 20000,
+        "tax": 5.6,
+        "seats": 0,
+        "flights": "F9 2015",
+        "from_": "DEN",
+        "to": "LAS",
+        "route": "DEN-LAS",
+        "dep": "2026-12-29T07:07:00",
+        "arr": "2026-12-29T08:12:00",
+        "stops": 0,
+        "date": "2026-12-29",
+        "cabin": "Economy",
+        "seen": "2026-12-24",
+    }
+    assert (last_seat["seats"], last_seat["stops"], last_seat["cabin"]) == (1, 1, "Economy/Economy")
+
+
+def test_frontier_miles_leaves_out_a_flight_without_award_seats(frontier_search):
+    page = frontier_miles_page(standardFare=-1.0, milesFare=-1.0)
+    assert [r["stops"] for r in frontier_search(200, page, frontier.search_miles)] == [1]
+
+
+def test_frontier_miles_never_reads_dollars_as_miles(frontier_search):
+    page = frontier_miles_page(isMonetary=True, standardFare=53.98)
+    with pytest.raises(Unreadable, match=r"could not read 1 of 2 flights .*in dollars") as failure:
+        frontier_search(200, page, frontier.search_miles)
+    assert [r["stops"] for r in failure.value.rows] == [1]
+
+
 @pytest.mark.parametrize(
     "standard, den, gowild, price, note",
     [
@@ -699,3 +744,5 @@ def test_frontier_fares(frontier_search, standard, den, gowild, price, note):
     keys = {name + "Key": "k" if amount > 0 else "" for name, amount in fares.items()}
     [r] = frontier_search(200, frontier_page(**fares, **keys, goWildFareSeatsRemaining="1 Seat Left!"))
     assert (r["route"], r["flights"], r["price"], r["note"]) == ("SEA-LAS", "F9 1", price, note)
+    [link] = frontier_search.links
+    assert link.endswith("&ADT=1&mon=true")
