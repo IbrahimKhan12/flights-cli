@@ -127,24 +127,19 @@ def login(provider, open_browser=webbrowser.open):
     _save(provider.path, tok)
 
 
-def _try_lock(file):
-    if os.name == "nt":
-        import msvcrt
-
-        msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
-    else:
-        import fcntl
-
-        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-
 def _take(lock):
     """Lock an open file. Another search can hold it while it refreshes the token."""
     deadline = time.monotonic() + LOGIN_WAIT_S
     while True:
         try:
-            return _try_lock(lock)
-        except (BlockingIOError, PermissionError):  # Windows reports a held lock as PermissionError
+            if os.name == "nt":
+                import msvcrt
+
+                return msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            import fcntl
+
+            return fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (BlockingIOError, PermissionError):  # Windows raises PermissionError
             if time.monotonic() > deadline:
                 raise LoginError(f"another search does not release {lock.name}") from None
         time.sleep(0.1)

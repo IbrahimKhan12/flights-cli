@@ -14,7 +14,6 @@ from rich.text import Text
 from ..query import hhmm
 
 OUT = None  # (stdout, stderr) rich Consoles after use_color() finds a person's terminal
-_unread = False  # True after a write to stdout found that its reader ended
 
 COLS = [
     ("price", "Best"),
@@ -69,16 +68,14 @@ def clean(text):
 
 
 def _write(text, err=False, **how):
-    global _unread
     try:
         if OUT:
             OUT[1 if err else 0].print(text, **how)
         else:
             print(text.plain, file=sys.stderr if err else sys.stdout, flush=True)
     except OSError as e:  # `| head` ended: the run still saves its results
-        if e.errno != errno.EPIPE and (os.name != "nt" or e.errno != errno.EINVAL):  # Windows reports EINVAL
+        if e.errno not in (errno.EPIPE, errno.EINVAL):  # Windows reports EINVAL
             raise
-        _unread = _unread or not err
 
 
 def say(text, style="", err=False):
@@ -89,8 +86,11 @@ def say(text, style="", err=False):
 
 def reader_left():
     """True when stdout is a pipe to a command that ended, such as `| head`."""
-    if os.name == "nt":  # only a write can tell
-        return _unread
+    if os.name == "nt":  # a write that failed is still in the buffer, so it fails again
+        try:
+            return sys.stdout.flush()
+        except OSError:
+            return True
     poll = select.poll()
     poll.register(1, select.POLLHUP)
     return any(event & (select.POLLHUP | select.POLLERR) for _, event in poll.poll(0))

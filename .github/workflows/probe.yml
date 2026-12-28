@@ -4,15 +4,28 @@ permissions:
   contents: read
 jobs:
   probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 4
+    runs-on: windows-latest
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv run --no-project --python 3.10 probe.py pipe
-      - run: uv run --no-project --python 3.14 probe.py pipe
-      - run: uv run probe.py google
+      - shell: bash
+        run: |
+          cat > p.py <<'P'
+          import subprocess, sys
+          CHILD = """import sys
+          sys.stdin.readline()
+          try:
+              print("x", flush=True)
+          except OSError as e:
+              print(repr(e), e.errno, file=sys.stderr, flush=True)
+          try:
+              sys.stdout.flush()
+          except OSError as e:
+              print("again", repr(e), file=sys.stderr, flush=True)
+          """
+          p = subprocess.Popen([sys.executable, "-c", CHILD], stdin=-1, stdout=-1, stderr=-1)
+          p.stdout.close()
+          p.stdout = None
+          print("closed pipe:", sys.version[:7], p.communicate(b"\n")[1], p.returncode)
+          P
+          for v in 3.10 3.12 3.14; do uv run --no-project --python $v p.py; done
