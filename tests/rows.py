@@ -32,4 +32,5 @@ def award_row(prog, miles, cabin="Economy", tax=5.6):
         "stops": 0,
         "cabin": cabin,
         "seen": "2027-01-01",
+        "src": "pts",
     }

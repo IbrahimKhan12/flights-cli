@@ -101,7 +101,7 @@ class Leg:
             except Exception as e:  # noqa: BLE001  a failed source must not end the run
                 found, errs = [], [_reason(e)]
             found, left_out = self._at_airports(found, self.origins, self.dests)
-            rows += found
+            rows += [dict(r, src=s) for r in found]
             errors += [f"{s} {','.join(self.origins)}-{','.join(self.dests)}: {e}" for e in [*errs, left_out] if e]
         return rows, errors
 
@@ -282,24 +282,25 @@ def award_cabin(r, cabin):
 
 def ranked_awards(rows, cash, leg):
     """Cheapest award per program, flight and cabin mix that passes the leg's filters, sorted by miles,
-    with the fare of the same flight in `cash`."""
+    with the fare of the same flight in `cash`. The live row of an airline's own site replaces a cached one."""
     f, days = leg.filters, {d.isoformat() for d in leg.days}
     enough = all if f.cabin == "economy" else any  # one premium segment is enough for a premium cabin
     fares = {}
     for r in cash:
         fares.setdefault(_flight_key(r), []).append([r])
     out = {}
-    for r in sorted(rows, key=lambda r: (r["miles"], r["tax"], r["dep"])):
+    for r in sorted(rows, key=lambda r: (SOURCES[r["src"]].kind == AWARD, r["miles"], r["tax"])):
         if (
             r["date"] in days
             and (not f.programs or r["prog"] in f.programs)
             and enough(cabins := award_cabin(r, f.cabin))
             and matches(r, f)
-            and not (f.max_miles and r["miles"] > f.max_miles)
             and (not f.airlines or any(x[:2] in f.airlines for x in r["flights"].split("+")))
         ):
             fare = _find(r, fares.get(_flight_key(r), []))
             price = fare[0]["price"] if fare else None
             cpp = round((price - r["tax"]) / r["miles"] * 100, 2) if price else None
-            out.setdefault((r["prog"], r["flights"], r["dep"], cabins), dict(r, cash=price, cpp=cpp))
-    return list(out.values())
+            flights = r["flights"].replace(" ", "")
+            out.setdefault((r["prog"], flights, r["dep"], cabins), dict(r, cash=price, cpp=cpp))
+    kept = [r for r in out.values() if not f.max_miles or r["miles"] <= f.max_miles]
+    return sorted(kept, key=lambda r: (r["miles"], r["tax"], r["dep"]))

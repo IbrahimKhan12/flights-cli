@@ -21,6 +21,7 @@ This tool currently searches for flights from the following sources:
 * [Kiwi](https://www.kiwi.com). It uses their public MCP server and streams HTTP from it. It shows up as `kiwi` in output.
 * [Skiplagged](https://skiplagged.com). It also uses their public MCP server. This option is here for the hidden-city fares, which can be a lot cheaper but come with some risks (see [Before you book](#before-you-book)). It shows up as `sky` in output.
 * [Frontier Airlines](https://www.flyfrontier.com). The CLI scans their website directly. This option is here specifically for those people who have something like the GoWild pass, as it shows fare costs for those tickets as well. Those prices show up under `Notes`, along with the Discount Den ones. It shows up as `f9` in output.
+* [Alaska Airlines](https://www.alaskaair.com). The CLI reads the results page on their website, which also covers Hawaiian and some partner flights. When the cheapest fare is a Saver fare, the Main price shows under `Notes`. It shows up as `as` in output.
 * [LetsFG](https://letsfg.co). This searches many airlines and travel sites at once, so it takes longer than the others. It requires an auth token you can get by signing up and entering credit card info. You won't be charged for it. It shows up as `lfg` in output.
 * [PointsYeah](https://www.pointsyeah.com) - for award travel. You will need an API key, and their subscription is slightly pricy ($119.95/yr) but you will benefit a lot from the points. It gets its own table in the output, and its name for `--src` is `pts`.
 
@@ -96,7 +97,7 @@ LetsFG allows 10 searches in 10 minutes. Each date and pair of cities is one sea
 
 ### Search for award seats
 
-Add `--points` to a search. It shows Frontier miles without any setup. If you use the `FLIGHTS_PROGRAMS` setting, add `F9` to it, or it hides them. `Cents/pt` shows the value of each point against the cash price of the same flight.
+Add `--points` to a search. It shows Frontier miles and Alaska points without any setup. If you use the `FLIGHTS_PROGRAMS` setting, add `F9` and `AS` to it, or it hides them. `Cents/pt` shows the value of each point against the cash price of the same flight.
 
 To add the other programs, save your PointsYeah API key in the .env as such:
 ```
@@ -107,10 +108,11 @@ POINTSYEAH_API_KEY=your-key
 
 - **Check the price.** Prices are for one adult in US dollars. Confirm the final price on the site where you book.
 - **Frontier:** prices do not include bags.
+- **Alaska `Saver`:** the most restricted fare. Read its rules, or compare the Main price beside it.
 - **`self-transfer` or `split ticket`:** you get separate tickets. If you miss a connection, no airline has to help you. The name in front is the source of that fare: `kiwi: self-transfer` says nothing about the `gf` price.
 - **`LGA/JFK` in `Route`:** you land at the first airport and leave from the second. Leave enough time to travel between them.
 - **`hidden-city`:** the ticket goes to a farther city, and you leave at the layover. You cannot check a bag, and airlines penalize repeat use. These prices have a `*` and never count as `Best` unless you add `--hidden-city`.
-- **Award seats:** PointsYeah results come from a cache, and `Seen` is its date. Frontier miles are live, for the Basic fare. Confirm the seat on the airline program's site before you transfer points. You cannot undo a transfer.
+- **Award seats:** PointsYeah results come from a cache, and `Seen` is its date. Frontier miles and Alaska points are live. Frontier miles are for the Basic fare. Confirm the seat on the airline program's site before you transfer points. You cannot undo a transfer.
 
 ## Settings
 

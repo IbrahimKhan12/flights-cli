@@ -12,7 +12,7 @@ from concurrent import futures
 from .proxy import opener, redact
 
 UA = "flight-search/1.0"
-BLOCK_CODES = {403, 418, 429}
+BLOCK_CODES = {403, 406, 418, 429}
 TRIES = 4
 LIMITED_S = 15  # first wait when a site limits this client and does not say for how long
 GIVE_UP_S = 170  # no retry is due later than this after the first try
@@ -33,7 +33,7 @@ class WebError(RuntimeError):
 
 
 class Blocked(WebError):
-    """The site refused this client: HTTP 403, 418 or 429, or a bot check."""
+    """The site refused this client: HTTP 403, 406, 418 or 429, or a bot check."""
 
 
 def failure(msg, code=None, retry_after=None):

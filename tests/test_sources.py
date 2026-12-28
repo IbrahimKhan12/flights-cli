@@ -15,6 +15,7 @@ from google.protobuf.json_format import MessageToDict
 from flights_cli import search, sources
 from flights_cli.net.web import Blocked
 from flights_cli.query import Filters
+from flights_cli.sources.airlines.alaska import source as alaska
 from flights_cli.sources.airlines.frontier import source as frontier
 from flights_cli.sources.base import Unreadable
 from flights_cli.sources.google_flights import source as google_flights
@@ -746,3 +747,121 @@ def test_frontier_fares(frontier_search, standard, den, gowild, price, note):
     assert (r["route"], r["flights"], r["price"], r["note"]) == ("SEA-LAS", "F9 1", price, note)
     [link] = frontier_search.links
     assert link.endswith("&ADT=1&mon=true")
+
+
+ALASKA_ANSWER = (FIXTURES / "alaska.jsonl").read_text()
+
+
+@pytest.fixture
+def alaska_search(serve, monkeypatch):
+    """alaska.search, or another search of that source, when the site gives `answers` in turn: texts, or (status, text).
+    `paths` holds the pages it asked for."""
+
+    def run(*answers, search=alaska.search, **limits):
+        left = [a if isinstance(a, tuple) else (200, a) for a in answers]
+        with serve(lambda path, *_: run.paths.append(path) or left.pop(0)) as url:
+            monkeypatch.setattr(alaska, "URL", url)
+            return search("SEA", "LHR", DAY, Filters(**limits))
+
+    run.paths = []
+    return run
+
+
+def test_alaska_reads_a_flight(alaska_search):
+    nonstop, *_ = alaska_search(ALASKA_ANSWER)
+    assert nonstop.pop("link").endswith("?A=1&C=0&L=0&O=SEA&D=LHR&OD=2027-01-20&RT=false")
+    assert nonstop == {
+        "price": 671.5,
+        "airline": "Alaska Airlines",
+        "from_": "SEA",
+        "to": "LHR",
+        "dep": "2027-01-20T18:40:00",
+        "arr": "2027-01-21T12:20:00",
+        "stops": 0,
+        "route": "SEA-LHR",
+        "flights": "AS 100",
+        "codeshares": "",
+        "note": "Saver (Main $792)",
+        "hidden_city": False,
+    }
+    without_main = ALASKA_ANSWER.replace('"MAIN"', '"GONE"')
+    assert alaska_search(without_main)[0]["note"] == "Saver"
+
+
+def test_alaska_shows_the_stops_under_one_flight_number(alaska_search):
+    r = alaska_search(ALASKA_ANSWER)[-1]
+    assert (r["flights"], r["route"], r["stops"]) == ("AS 65", "KTN-WRG-PSG-JNU-ANC", 3)
+
+
+@pytest.mark.parametrize(
+    "limits, expected",
+    [
+        ({"airlines": ("AS",)}, [("AS 100", 671.5, "Saver (Main $792)"), ("AS 65", 290.4, "")]),
+        (
+            {"cabin": "business"},
+            [("AS 100", 3983.5, ""), ("AS 26+BA 182", 12087, "first/business"), ("AS 65", 540.4, "")],
+        ),
+        ({"cabin": "first"}, [("AS 26+BA 182", 14812, ""), ("AS 65", 540.4, "")]),
+    ],
+)
+def test_alaska_applies_the_airlines_and_the_cabin_of_the_longest_flight(alaska_search, limits, expected):
+    assert [(r["flights"], r["price"], r["note"]) for r in alaska_search(ALASKA_ANSWER, **limits)] == expected
+
+
+def test_alaska_failure_is_an_error_but_no_service_is_not(alaska_search, clock):
+    page = '{"type":"data","nodes":[]}\n'
+    assert alaska_search(page + '{"type":"chunk","id":1,"data":[{"rows":1},[]]}\n') == []
+    with pytest.raises(RuntimeError, match="does not know an airport"):
+        alaska_search('{"type":"redirect","location":"/search/?errorRedirect=true"}')
+    with pytest.raises(Blocked, match="HTTP 406"):  # the page for a client that the site takes for a bot
+        alaska_search((406, "<!doctype html>"))
+    assert clock.waits == []
+    with pytest.raises(RuntimeError, match="no list of flights"):
+        alaska_search(*[page + '{"type":"chunk","id":1,"error":1}\n'] * 4)
+    assert clock.waits == [1, 2, 4]
+
+
+def test_alaska_points_reads_an_award(alaska_search):
+    _, award = alaska_search((FIXTURES / "alaska_points.jsonl").read_text(), search=alaska.SOURCE.miles)
+    [path] = alaska_search.paths
+    assert path.endswith("&OD=2027-01-20&RT=false&ShoppingMethod=onlineaward")
+    assert award == {
+        "prog": "AS",
+        "miles": 35000,
+        "tax": 25.6,
+        "seats": 9,
+        "flights": "AA 2069+AA 86",
+        "from_": "SEA",
+        "to": "LHR",
+        "route": "SEA-ORD-LHR",
+        "dep": "2027-01-20T06:00:00",
+        "arr": "2027-01-21T08:35:00",
+        "stops": 1,
+        "date": "2027-01-20",
+        "cabin": "Economy/Economy",
+        "seen": "2026-12-24",
+    }
+
+
+@pytest.mark.parametrize(
+    "cabin, expected",
+    [
+        ("premium", [("AA 2069+AA 86", 45000, "Economy/Premium Economy")]),
+        ("business", [("AS 100", 225000, "Business"), ("AA 2069+AA 86", 70000, "First/Business")]),
+    ],
+)
+def test_alaska_points_names_the_cabin_of_each_flight(alaska_search, cabin, expected):
+    page = (FIXTURES / "alaska_points.jsonl").read_text()
+    awards = alaska_search(page, search=alaska.SOURCE.miles, cabin=cabin)
+    assert [(r["flights"], r["miles"], r["cabin"]) for r in awards] == expected
+
+
+def test_alaska_points_shows_the_cheapest_fare_in_the_cabin(alaska_search):
+    page = (FIXTURES / "alaska_points.jsonl").read_text().replace('"BUSINESS"', '"COACH"')  # two fares in one cabin
+    assert [r["miles"] for r in alaska_search(page, search=alaska.SOURCE.miles)] == [30000, 35000]
+
+
+def test_alaska_points_never_reads_dollars_as_points(alaska_search):
+    # atmosPoints is -1 in this answer, and its table ends with a number that must not count as the points.
+    with pytest.raises(Unreadable, match="could not read 3 of 3 flights"):
+        alaska_search(ALASKA_ANSWER, search=alaska.SOURCE.miles)
