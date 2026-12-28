@@ -142,6 +142,13 @@ def test_awards_take_the_cash_fare_of_their_own_flight(award, cash):
     assert r["cash"] == cash
 
 
+@pytest.mark.parametrize("limits, expected", [({}, [8000, 9000]), ({"max_miles": 8000}, [8000])])
+def test_a_live_award_replaces_the_cached_one(limits, expected):
+    cached = [award_row("AS", 7500) | {"flights": "AS1+AS2"}, award_row("AA", 8000)]
+    live = award_row("AS", 9000) | {"flights": "AS 1+AS 2", "src": "as"}
+    assert [r["miles"] for r in search.ranked_awards([*cached, live], [], leg(**limits))] == expected
+
+
 @pytest.mark.parametrize(
     "limits, expected",
     [
@@ -203,6 +210,12 @@ def test_a_slow_source_does_not_hold_up_another(monkeypatch):
     assert search.run(replace(leg(), days=WEEK, sources=["sky", "gf"]), workers=4)[1] == []
 
 
+def only_miles(monkeypatch, miles):
+    """Make `miles` the miles search of f9, and leave the other sources without one."""
+    for name, source in list(SOURCES.items()):
+        monkeypatch.setitem(SOURCES, name, replace(source, miles=miles if name == "f9" else None))
+
+
 @pytest.mark.parametrize("points, workers, most", [(False, 2, 2), (True, 99, SOURCES["f9"].parallel)])
 def test_the_calls_to_a_source_stay_within_its_limit(monkeypatch, points, workers, most):
     turns = threading.Semaphore(most)
@@ -213,7 +226,8 @@ def test_the_calls_to_a_source_stay_within_its_limit(monkeypatch, points, worker
         turns.release()
         return []
 
-    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], search=call, miles=call))
+    only_miles(monkeypatch, call)
+    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], search=call))
     trip = replace(leg(), days=WEEK, sources=["f9"], points=points)
     trip.start_background(None)
     assert search.run(trip, workers)[1] + trip.award_results()[1] == []
@@ -235,7 +249,7 @@ def test_points_search_the_miles_of_each_pair_and_day(monkeypatch):
             raise Unreadable("one is unreadable", found) if dest == "LAX" else RuntimeError("site is down")
         return found
 
-    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], miles=miles))
+    only_miles(monkeypatch, miles)
     trip = replace(leg(), dests=["LAX", "ONT"], days=WEEK[:2], sources=[], points=True)
     trip.start_background(None)
     rows, errors = trip.award_results()
@@ -248,7 +262,7 @@ def test_points_search_the_miles_of_each_pair_and_day(monkeypatch):
 
 @pytest.mark.parametrize("points, airlines", [(False, ()), (True, ("AS",))])
 def test_miles_need_points_and_a_trip_that_the_source_serves(monkeypatch, points, airlines):
-    monkeypatch.setitem(SOURCES, "f9", replace(SOURCES["f9"], miles=lambda *_: []))
+    only_miles(monkeypatch, lambda *_: [])
     trip = replace(leg(airlines=airlines), sources=[], points=points)
     trip.start_background(None)
     assert trip.awards == []

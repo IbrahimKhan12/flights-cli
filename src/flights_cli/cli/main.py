@@ -26,7 +26,7 @@ Hidden-city fares appear only as a note ("hidden-city $94") unless --hidden-city
 must not check a bag, cannot book a return on the same ticket, and airlines penalize
 repeat use.
 
-Seen is the date of an award row: PointsYeah's are cached, and Frontier's are live.
+Seen is the date of an award row: PointsYeah's are cached, and those of Frontier and Alaska are live.
 Cents per point is (cash - tax) / miles, with the cash fare of the same flight.
 
 In a terminal the run shows a live view. Without it (--no-live or a pipe) the run prints

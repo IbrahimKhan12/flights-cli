@@ -11,12 +11,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 
+from .. import query
 from ..query import CABINS
 
 FARE = "fare"  # search(origin, dest, day, filters) -> [fare(...)], once per airport pair and date
 DEEP = "deep"  # same signature, but slow: once per date and pair of metros, in the background
 AWARD = "award"  # search(origins, dests, start, end) -> ([award row], [warning]), once per leg
-# An award row has the keys of the dict that pointsyeah/source.py builds.
+# An award row has the keys of the dict that `award` builds.
 
 
 IATA_CABINS = {"economy": "M", "premium": "W", "business": "C", "first": "F"}
@@ -85,6 +86,20 @@ def fare(
         "note": note,
         "link": link,
         "hidden_city": hidden_city,
+    }
+
+
+def award(trip, prog, miles, tax, seats, cabins):
+    """The award row, live today, of the flight in the fare row `trip`. cabins has a name for each segment."""
+    return {
+        "prog": prog,
+        "miles": int(miles),
+        "tax": float(tax),
+        "seats": int(seats or 0),
+        **{k: trip[k] for k in ("flights", "from_", "to", "route", "dep", "arr", "stops")},
+        "date": trip["dep"][:10],
+        "cabin": "/".join(cabins),
+        "seen": query.now().date().isoformat(),
     }
 
 
