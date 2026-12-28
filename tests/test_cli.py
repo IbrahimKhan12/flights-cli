@@ -253,7 +253,8 @@ def test_an_env_file_that_cannot_be_read_is_named(args, home, monkeypatch, capsy
     (home / ".env").mkdir()
     with pytest.raises(SystemExit):
         cli.parse_args(args)
-    assert f"cannot read {home / '.env'}: Is a directory" in capsys.readouterr().err
+    reason = "Permission denied" if os.name == "nt" else "Is a directory"
+    assert f"cannot read {home / '.env'}: {reason}" in capsys.readouterr().err
 
 
 def test_a_login_reports_a_mistyped_proxy(monkeypatch, capsys):

@@ -59,7 +59,7 @@ CUT_OFF = (200, "{", {"Content-Length": "9"})
 @pytest.mark.parametrize(
     "direct, proxied, waits, error",
     [
-        ((403, {}), [], [1, 2, 4], "HTTP 403.*proxy: URLError.*refused"),
+        ((403, {}), [], [1, 2, 4], "HTTP 403.*proxy: URLError.*(refused|WinError 10061)"),
         ((429, {}), [(403, {})] * 4, [15, 30, 60], "HTTP 429"),
         ((404, {}), [], [], "HTTP 404"),
         ((403, {}), [(503, {}), (200, {})], [1], None),
