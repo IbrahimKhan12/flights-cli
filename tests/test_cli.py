@@ -273,6 +273,14 @@ def test_ctrl_c_during_a_login_exits_without_a_traceback(monkeypatch, capsys):
     assert (stop.value.code, capsys.readouterr().err) == (130, "\nlogin stopped\n")
 
 
+def test_points_without_a_key_still_shows_miles(use, capsys):
+    locked = Source("locked", "", fail, AWARD, setup=lambda: "set KEY")
+    use(Source("own", "", lambda *a: [fare_row(150)], miles=lambda *a: [award_row("F9", 5000)]), locked)
+    assert cli.main([*TRIP, "--points", "--max-miles", "9000"]) == 0
+    out, err = capsys.readouterr()
+    assert ("5,000" in out, "locked skipped: set KEY" in err) == (True, True)
+
+
 def test_programs_setting_applies_unless_all_programs(monkeypatch):
     monkeypatch.setenv("FLIGHTS_PROGRAMS", "UA,aa")
     monkeypatch.setenv("POINTSYEAH_API_KEY", "k")

@@ -24,6 +24,7 @@ class Leg:
     days: list
     filters: Filters
     sources: list  # source names
+    points: bool = False  # also search the miles of every source that has them
     deep: list = field(default_factory=list)  # [(source, origin, dest, day, future)]
     awards: list = field(default_factory=list)  # [(source, future)]
 
@@ -38,18 +39,19 @@ class Leg:
     def cash(self):
         return any(SOURCES[s].kind != AWARD for s in self.sources)
 
-    def jobs(self):
+    def jobs(self, sources=None):
+        """(source, origin, dest, day) of each call, for the fare sources unless `sources` names others."""
         return [
             (s, o, d, day)
             for day in self.days
             for o in self.origins
             for d in self.dests
             if o != d
-            for s in self.of_kind(FARE)
+            for s in (self.of_kind(FARE) if sources is None else sources)
         ]
 
     def start_background(self, pool):
-        """Submit the deep searches to `pool`, and each award search to a thread of its own."""
+        """Submit the deep searches to `pool`, and the award searches to threads of their own."""
         self.deep = [
             (s, o, d, day, pool.submit(call_source, s, o, d, day, self.filters))
             for s in self.of_kind(DEEP)
@@ -62,6 +64,10 @@ class Leg:
             (s, ThreadPoolExecutor(1).submit(call_source, s, self.origins, self.dests, self.days[0], self.days[-1]))
             for s in self.of_kind(AWARD)
         ]
+        for s, source in SOURCES.items():
+            if self.points and source.miles and source.serves(self.filters):
+                own = ThreadPoolExecutor(source.parallel)
+                self.awards += [(s, own.submit(_miles, *job, self.filters)) for job in self.jobs([s])]
 
     def _at_airports(self, rows, origins, dests):
         """(rows between the leg's airports, error) for a call that asked for origins and dests.
@@ -100,19 +106,27 @@ class Leg:
         return rows, errors
 
 
-def call_source(s, *args):
+def call_source(s, *args, **how):
     """One source call, when its turn comes."""
     with _SEM[s]:
-        return _search(s, *args)
+        return _search(s, *args, **how)
 
 
-def _search(s, *args):
+def _miles(s, o, d, day, filters):
+    """The awards of source `s` for one pair and date, in the form of an AWARD search."""
+    try:
+        return call_source(s, o, d, day, filters, miles=True), []
+    except Exception as e:  # noqa: BLE001  a failed day must not cost the others
+        return e.rows if isinstance(e, Unreadable) else [], [f"{o}-{d} {day}: {_reason(e)}"]
+
+
+def _search(s, *args, miles=False):
     """The search of source `s`. After 3 blocked calls the source is skipped for the rest of the run,
     so a bot wall costs seconds, not minutes."""
     if _BLOCKS.get(s, 0) >= 3:
         raise RuntimeError("skipped: source blocked earlier in this run")
     try:
-        return SOURCES[s].search(*args)
+        return (SOURCES[s].miles if miles else SOURCES[s].search)(*args)
     except Blocked:
         _BLOCKS[s] = _BLOCKS.get(s, 0) + 1
         raise

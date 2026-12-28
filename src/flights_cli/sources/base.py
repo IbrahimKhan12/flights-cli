@@ -28,6 +28,7 @@ class Source:
     about: str  # one line for --help
     search: Callable
     kind: str = FARE  # FARE, DEEP or AWARD: sets the signature of search
+    miles: Callable | None = None  # called like a FARE search by --points -> [award row]
     parallel: int = 1  # most calls in flight at once
     cabins: tuple = CABINS  # a search in another cabin skips this source
     carrier: str = ""  # IATA code when this is one airline's own site

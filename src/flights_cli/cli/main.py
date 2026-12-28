@@ -26,8 +26,8 @@ Hidden-city fares appear only as a note ("hidden-city $94") unless --hidden-city
 must not check a bag, cannot book a return on the same ticket, and airlines penalize
 repeat use.
 
-Award rows are cached; Seen is the snapshot date. Cents per point is
-(cash - tax) / miles, with the cash fare of the same flight.
+Seen is the date of an award row: PointsYeah's are cached, and Frontier's are live.
+Cents per point is (cash - tax) / miles, with the cash fare of the same flight.
 
 In a terminal the run shows a live view. Without it (--no-live or a pipe) the run prints
 the fast sources first, then a FINAL table with the deep search merged in. Ctrl-C stops
@@ -177,16 +177,12 @@ def parse_args(argv):
     )
 
     asked = a.src or []
-    if a.points:
-        asked = asked + [s.name for s in SOURCES.values() if s.kind == AWARD and s.name not in asked]
     for name in asked:
         if todo := SOURCES[name].setup():
             ap.error(f"{name} is not set up: {todo}")
-    a.skipped = {}
-    if not a.src:
-        a.skipped = {s: todo for s in default if (todo := SOURCES[s].setup())}
-        asked = [s for s in default if s not in a.skipped and s not in asked] + asked
-    a.src = asked
+    added = [*(asked or default), *(s.name for s in SOURCES.values() if a.points and s.kind == AWARD)]
+    a.skipped = {s: todo for s in added if (todo := SOURCES[s].setup())}
+    a.src = [s for s in dict.fromkeys(added) if s not in a.skipped]
     if a.fast:
         a.src = [s for s in a.src if SOURCES[s].kind != DEEP]
         a.skipped = {s: todo for s, todo in a.skipped.items() if SOURCES[s].kind != DEEP}
@@ -201,7 +197,7 @@ def parse_args(argv):
         ap.error(f"no source is left to search: {'; '.join(why) or '--fast skips the deep search'}")
     a.skipped |= unfit
     awards = [SOURCES[s].kind == AWARD for s in a.src]
-    if (a.max_miles or a.all_programs) and not any(awards):
+    if (a.max_miles or a.all_programs) and not (a.points or any(awards)):
         ap.error("--max-miles and --all-programs need --points")
     if a.max_price and all(awards):
         ap.error("--max-price needs a source of cash fares")
@@ -210,7 +206,7 @@ def parse_args(argv):
 
 def make_legs(a):
     def leg(title, o, d, days, filters):
-        return Leg(f"{title} {','.join(o)} -> {','.join(d)}", o, d, days, filters, a.src)
+        return Leg(f"{title} {','.join(o)} -> {','.join(d)}", o, d, days, filters, a.src, a.points)
 
     legs = [leg("Outbound", a.origins, a.dests, a.dates, a.filters)]
     if a.ret:
@@ -355,4 +351,4 @@ def report(pair, awards, errors, t0, stopped):
         "dim",
     )
     if awards:
-        say("Points: cached rows. See the seat on the program's own site before you transfer points.", "dim")
+        say("Points: Seen is the date of a row. See the seat on the program's own site before you transfer.", "dim")

@@ -94,14 +94,14 @@ Then add `lfg` to `--src` or `FLIGHTS_SOURCES`. A search shows the fast sources 
 
 LetsFG allows 10 searches in 10 minutes. Each date and pair of cities is one search: `SEA,PDX` to `SOCAL` for 2 days is 4 searches. Use `--fast` for long date ranges or many cities.
 
-### Turn on award search
+### Search for award seats
 
-Save your PointsYeah API key in the .env as such:
+Add `--points` to a search. It shows Frontier miles without any setup. If you use the `FLIGHTS_PROGRAMS` setting, add `F9` to it, or it hides them. `Cents/pt` shows the value of each point against the cash price of the same flight.
+
+To add the other programs, save your PointsYeah API key in the .env as such:
 ```
 POINTSYEAH_API_KEY=your-key
 ```
-
-Then add `--points` to a search. `Cents/pt` shows the value of each point against the cash price of the same flight.
 
 ## Before you book
 
@@ -110,7 +110,7 @@ Then add `--points` to a search. `Cents/pt` shows the value of each point agains
 - **`self-transfer` or `split ticket`:** you get separate tickets. If you miss a connection, no airline has to help you. The name in front is the source of that fare: `kiwi: self-transfer` says nothing about the `gf` price.
 - **`LGA/JFK` in `Route`:** you land at the first airport and leave from the second. Leave enough time to travel between them.
 - **`hidden-city`:** the ticket goes to a farther city, and you leave at the layover. You cannot check a bag, and airlines penalize repeat use. These prices have a `*` and never count as `Best` unless you add `--hidden-city`.
-- **Award seats:** results come from a cache, and `Seen` is its date. Confirm the seat on the airline program's site before you transfer points. You cannot undo a transfer.
+- **Award seats:** PointsYeah results come from a cache, and `Seen` is its date. Frontier miles are live, for the Basic fare. Confirm the seat on the airline program's site before you transfer points. You cannot undo a transfer.
 
 ## Settings
 
